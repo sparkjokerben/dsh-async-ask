@@ -1,0 +1,55 @@
+{
+  "name": "@gooftoken/dsh-async-ask",
+  "version": "0.1.1",
+  "description": "DeepSeek Harness plugin: lets root agents continue after a Codex-style question timeout while preserving the native ask_user_question surface.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sparkjokerben/dsh-async-ask.git"
+  },
+  "homepage": "https://github.com/sparkjokerben/dsh-async-ask#readme",
+  "icon": "./assets/icon.svg",
+  "type": "module",
+  "engines": {
+    "node": ">=22.21.0",
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "async-ask",
+    "ask-user-question",
+    "agent"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./assets/icon.svg",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "locale",
+    "assets",
+    "README.md",
+    "LICENSE"
+  ],
+  "nx": {
+    "includedScripts": []
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:run": "node --test test/*.test.js",
+    "test:dist": "node ./scripts/smoke-entry.mjs"
+  }
+}

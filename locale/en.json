@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Async questions",
+    "description": "Keeps the native ask_user_question name, UI and session log while adding an optional timeout parameter for root Agents. Install it from Plugins > Add plugin. By default, calls without timeout wait 1 second and may return pending; set replaceNative to false for synchronous defaults, or pass a positive timeout to opt in per call. A late answer remains available in the native question UI and session log. A skipped question is not approval."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "异步提问",
+    "description": "沿用原生 ask_user_question 的名称、提问界面和会话日志，并为根 Agent 增加可选 timeout 参数。可在“插件”>“添加插件”中安装。默认调用等待 1 秒后可返回 pending；将 replaceNative 设为 false 可保持默认同步，也可按次传入正数 timeout 启用异步。超时后的回答仍可在原生提问界面和会话日志中查看。跳过问题不等于批准。"
+  }
+}
