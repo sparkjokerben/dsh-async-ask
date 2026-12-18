@@ -1,6 +1,6 @@
 {
   "name": "@gooftoken/dsh-async-ask",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "DeepSeek Harness plugin: lets root agents continue after a Codex-style question timeout while preserving the native ask_user_question surface.",
   "license": "Apache-2.0",
   "repository": {
