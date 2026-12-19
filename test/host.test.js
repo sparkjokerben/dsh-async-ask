@@ -44,8 +44,8 @@ test('DSH Host installs timed questions only for root Agents', { skip: compatibl
   assert.match(output, /dsh-async-ask host probe passed/, output)
 })
 
-test('replaceNative false keeps synchronous defaults and allows explicit timeout', { skip: compatible ? false : `Set DSH_INSTALL_DIR to a @deepseek-ai/dsh installation matching ${required}` }, () => {
-  const output = runProbe({ ASYNC_REPLACE_NATIVE: 'false' })
+test('defaultTimeoutSeconds -1 keeps synchronous defaults and allows explicit timeout', { skip: compatible ? false : `Set DSH_INSTALL_DIR to a @deepseek-ai/dsh installation matching ${required}` }, () => {
+  const output = runProbe({ ASYNC_DEFAULT_TIMEOUT: '-1' })
   assert.match(output, /dsh-async-ask host probe passed/, output)
 })
 

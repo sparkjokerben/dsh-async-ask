@@ -1,3 +1,14 @@
+## 0.1.3 (2026-12-19)
+
+### 🩹 Fixes
+
+- **dsh-async-ask:** 立即路径补全校验并按配置生成描述 ([b88beb667](https://github.com/sparkjokerben/gooftoken/commit/b88beb667))
+- **dsh-async-ask:** 未传 timeout 时立即返回 pending ([1aef88ef3](https://github.com/sparkjokerben/gooftoken/commit/1aef88ef3))
+
+### ❤️ Thank You
+
+- sparkjokerben
+
 ## 0.1.2 (2026-12-18)
 
 This was a version bump only for dsh-async-ask to align it with other projects, there were no code changes.

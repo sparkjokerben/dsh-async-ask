@@ -18,8 +18,9 @@ const disabled = ['sdk-app-startup', 'sdk-jsonrpc-server', 'schedule', 'hmr']
 let configuredAsyncPatch = asyncPatch.replaceAll('@gooftoken/dsh-async-ask', entry)
 if (process.env.ASYNC_ENABLED === 'false') {
   configuredAsyncPatch = configuredAsyncPatch.replace('config:\n        hostAnchor:', 'config:\n        enabled: false\n        hostAnchor:')
-} else if (process.env.ASYNC_REPLACE_NATIVE === 'false') {
-  configuredAsyncPatch = configuredAsyncPatch.replace('config:\n        hostAnchor:', 'config:\n        replaceNative: false\n        hostAnchor:')
+} else if (process.env.ASYNC_DEFAULT_TIMEOUT !== undefined) {
+  const defaultTimeout = Number(process.env.ASYNC_DEFAULT_TIMEOUT)
+  configuredAsyncPatch = configuredAsyncPatch.replace('config:\n        hostAnchor:', `config:\n        defaultTimeoutSeconds: ${defaultTimeout}\n        hostAnchor:`)
 }
 writeFileSync('probe.yml', [
   codexPatch.replaceAll('@gooftoken/dsh-codex/direct', new URL('../../../dsh-codex/src/direct.js', import.meta.url).href)
@@ -55,12 +56,13 @@ async function step(agent) {
 }
 
 async function call({ agent, toolStep }, name, args) {
+  const id = crypto.randomUUID()
   const { results } = await ctx.tools.execute({
     agent, toolStep, signal: AbortSignal.timeout(15_000),
-    calls: [{ type: 'tool-call', id: crypto.randomUUID(), name, arguments: JSON.stringify(args) }],
+    calls: [{ type: 'tool-call', id, name, arguments: JSON.stringify(args) }],
   })
   const { result } = results[0]
-  return { ...result, text: result.content.map(part => part.text).join('') }
+  return { id, ...result, text: result.content.map(part => part.text).join('') }
 }
 
 try {
@@ -81,19 +83,49 @@ try {
     assert.ok(directTool.parameters.properties.timeout, 'root Agent should expose timed timeout')
     assert.ok(ptcTool.parameters.properties.timeout, 'PTC root Agent should expose timed timeout')
     assert.equal(subagentTool.parameters.properties.timeout, undefined)
-    const defaultResult = await call(direct, 'ask_user_question', {
-      questions: [{ id: 'choice', question: 'Choose a value', options: [{ label: 'one' }] }],
-    })
-    if (process.env.ASYNC_REPLACE_NATIVE === 'false') {
-      assert.equal(defaultResult.isError, true, defaultResult.text)
-      assert.match(defaultResult.text, /no user-questions answerer/i)
+    const question = { id: 'choice', question: 'Choose a value', options: [{ label: 'one' }] }
+    if (process.env.ASYNC_DEFAULT_TIMEOUT === '-1') {
+      assert.match(directTool.parameters.properties.timeout.description, /wait synchronously for the answer/)
+      assert.match(directTool.description, /omitted `timeout` waits synchronously for the answer/)
+      const blocked = await call(direct, 'ask_user_question', { questions: [question] })
+      assert.equal(blocked.isError, true, blocked.text)
+      assert.match(blocked.text, /no user-questions answerer/i)
     } else {
-      assert.equal(defaultResult.isError, false, defaultResult.text)
+      assert.match(directTool.parameters.properties.timeout.description, /returns pending at once/)
+      assert.match(directTool.description, /omitted `timeout` returns pending immediately/)
+      const started = Date.now()
+      const immediateResult = await call(direct, 'ask_user_question', { questions: [question] })
+      const elapsed = Date.now() - started
+      assert.equal(immediateResult.isError, false, immediateResult.text)
+      const immediateValue = JSON.parse(immediateResult.text)
+      assert.equal(immediateValue.pending, true)
+      assert.equal(immediateValue.callId, immediateResult.id)
+      assert.match(immediateValue.message, /pending, not a skipped answer/)
+      assert.ok(elapsed < 1000, `an omitted timeout should return at once, took ${elapsed}ms`)
+
+      const duplicate = await call(direct, 'ask_user_question', { questions: [question, question] })
+      assert.equal(duplicate.isError, true, duplicate.text)
+      assert.match(duplicate.text, /must be unique within this call/)
+
+      const blocking = await call(direct, 'ask_user_question', { questions: [question], timeout: -1 })
+      assert.equal(blocking.isError, true, blocking.text)
+      assert.match(blocking.text, /no user-questions answerer/i)
+
+      const ptcImmediate = await call(ptc, 'ask_user_question', { questions: [{ id: 'ptc-immediate', question: 'Choose a value' }] })
+      assert.equal(ptcImmediate.isError, false, ptcImmediate.text)
+      assert.match(ptcImmediate.text, /"pending":true/)
+
+      for (const malformed of [
+        { questions: [{ id: 'missing-question' }] },
+        { questions: [{ id: 'bad-option', question: 'Pick', options: [{}] }] },
+        { questions: [] },
+      ]) {
+        const rejected = await call(direct, 'ask_user_question', malformed)
+        assert.equal(rejected.isError, true, rejected.text)
+        assert.doesNotMatch(rejected.text, /pending/)
+      }
     }
-    const result = await call(direct, 'ask_user_question', {
-      questions: [{ id: 'choice', question: 'Choose a value', options: [{ label: 'one' }] }],
-      timeout: 1,
-    })
+    const result = await call(direct, 'ask_user_question', { questions: [question], timeout: 1 })
     assert.equal(result.isError, false, result.text)
     const value = JSON.parse(result.text)
     assert.equal(value.pending, true)
@@ -104,9 +136,6 @@ try {
     })
     assert.equal(ptcResult.isError, false, ptcResult.text)
     assert.match(ptcResult.text, /"pending":true/)
-    if (process.env.ASYNC_REPLACE_NATIVE === 'false') {
-      assert.match(directTool.parameters.properties.timeout.description, /default -1/)
-    }
     console.log('dsh-async-ask host probe passed')
   }
 } finally {
