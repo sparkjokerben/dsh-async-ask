@@ -1,6 +1,6 @@
 {
   "name": "@gooftoken/dsh-async-ask",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "DeepSeek Harness plugin: makes the native ask_user_question asynchronous like Codex request_user_input_async — the call returns pending at once, the question stays answerable, and only an explicit timeout: -1 waits for the answer.",
   "license": "Apache-2.0",
   "repository": {
@@ -34,7 +34,7 @@
     }
   },
   "dependencies": {
-    "@deepseek-ai/schemastery": "^3.19.0"
+    "@deepseek-ai/schemastery": "^3.19.0 || ~3.20.2-alpha.3"
   },
   "files": [
     "src",
