@@ -1,38 +1,17 @@
-# @gooftoken/dsh-async-ask
+# 异步提问
 
-DeepSeek Harness 插件：沿用原生 `ask_user_question` 的名称、提问界面和会话日志，把提问默认改成 Codex `request_user_input_async` 式的异步。调用立即返回 `pending`，问题留在界面上可以随时回答，回答以 `answer_to_pending_question` 用户消息回到会话；只有显式 `timeout: -1` 才同步等待。
+「异步提问」让 DeepSeek Harness 的助手在需要向你确认时继续推进手头工作。问题会留在对话中，你可以随时回答，答案会作为新的用户消息回到会话。
 
-## 安装
+## 提问方式
 
-```sh
-dsh plugin --profile web add @gooftoken/dsh-async-ask
-```
+提问沿用 DSH 原生的提问卡片与会话记录。默认情况下，助手提出问题时可以立即继续处理不依赖答案的工作，提问卡片会一直保留，等你方便时再回答。
 
-也可以在 DSH 的「插件 → 添加插件」中选择本地插件目录。插件默认挂载到当前 profile 的 Agent 层。
+助手也可以根据任务需要选择不同的等待方式。
 
-## 用法
-
-下表是默认配置（`defaultTimeoutSeconds: 0`）下的行为；把默认值改成 `-1` 或正数后，省略 `timeout` 分别变成同步等待和等待 N 秒。
-
-| `timeout` | 行为 |
+| 等待方式 | 适用场景 |
 | --- | --- |
-| 省略 | 立即返回 `pending`，Agent 继续做不依赖回答的工作；问题保持可回答。 |
-| 正数 | 先等待该秒数，仍未回答则返回 `pending`。简单多选题约 30 秒，复杂问题取更长。 |
-| `-1` | 同步等待到回答，等价原生 `ask_user_question`；需要答案或批准才能继续时使用。 |
+| 立即继续 | 问题不阻塞当前工作，答案可以稍后补充。 |
+| 等待一段时间 | 给用户留出回答时间，超过等待时间后助手先继续其他工作。 |
+| 等到回答 | 必须先得到答案或批准才能继续。 |
 
-跳过问题（`selected` 为空且无 `custom`）不等于批准，`pending` 也不是。
-
-## 配置
-
-| 键 | 默认值 | 说明 |
-| --- | ---: | --- |
-| `enabled` | `true` | 是否为根 Agent 启用异步提问。关闭后保持原生行为。 |
-| `defaultTimeoutSeconds` | `0` | 省略 `timeout` 时的行为：`0` 立即返回 `pending`；`-1` 同步等待；正数先等待对应秒数。 |
-
-`ask_user_question` 的名称、UI 和日志沿用原生格式；配置只影响根 Agent，子 Agent 不会被自动改写。
-
-0.1.2 及更早版本的 `replaceNative` 已移除：原来设 `replaceNative: false` 的配置请改用 `defaultTimeoutSeconds: -1`；`defaultTimeoutSeconds` 的默认值也从 `1` 改为 `0`。
-
-## 许可
-
-Apache-2.0 licensed.
+只有明确选择或填写的回答才会被当作确认。跳过问题、等待超时或仍在等待中的问题都视为尚未确认，需要批准的操作仍应等待你的明确同意。
