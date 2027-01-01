@@ -1,6 +1,5 @@
 import z from '@deepseek-ai/schemastery'
 
-/** Configuration for the scoped native question replacement. */
 export const Config = z.object({
   enabled: z.boolean()
     .description('Enable asynchronous ask_user_question calls for root Agents; false keeps the native tool unchanged.')

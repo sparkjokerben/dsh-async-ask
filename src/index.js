@@ -7,7 +7,6 @@ export const name = 'dsh-async-ask'
 export const inject = ['tools', 'agents', 'userQuestions']
 
 const TOOL_NAME = 'ask_user_question'
-/** Foreground window of an omitted `timeout`: enough to let a Client claim the card, not enough to block the loop. */
 const IMMEDIATE_WAIT_MS = 1
 function timeoutDescription(defaultTimeout) {
   const omitted = defaultTimeout === 0
@@ -64,7 +63,6 @@ function messageOf(error) {
   return error instanceof Error ? error.message : String(error)
 }
 
-/** Translate the tool schema into the service request without changing ownership. */
 function questionRequest(questions, exec) {
   return {
     questions: questions.map(question => ({
@@ -79,7 +77,6 @@ function questionRequest(questions, exec) {
   }
 }
 
-/** Copy service-owned answer arrays into the model-facing result. */
 function answerResult(result) {
   return {
     answers: result.answers.map(answer => ({
@@ -90,13 +87,6 @@ function answerResult(result) {
   }
 }
 
-/**
- * Shadow the native question tool only inside eligible root Agent scopes.
- * The timed schema is registered unchanged except for the omitted-`timeout`
- * default: an omitted timeout returns pending immediately (Codex async ask)
- * instead of waiting, while an explicit -1 or positive timeout keeps the
- * upstream timed behavior.
- */
 export function apply(ctx, rawConfig = DEFAULT_CONFIG) {
   const config = { ...DEFAULT_CONFIG, ...rawConfig }
   if (!config.enabled) return
@@ -110,7 +100,6 @@ export function apply(ctx, rawConfig = DEFAULT_CONFIG) {
   const variants = new Map()
 
   const immediate = async (parameters, userQuestions, args, exec) => {
-    // The wrapper replaces the validating `execute`, so validate the full schema here.
     const violations = validateJsonSchemaValue(parameters, args, '')
     if (violations.length > 0) throw new ToolArgsError(violations)
     const ids = new Set()
