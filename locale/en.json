@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Async questions",
-    "description": "Keeps the native ask_user_question name, UI and session log while asking asynchronously by default: the call returns pending at once, the question stays answerable, and the answer arrives as a user message. Pass timeout: -1 when an answer or approval is required before continuing, or a positive value to wait that many seconds first. Install it from Plugins > Add plugin. A skipped question is not approval, and neither is pending."
+    "description": "Makes native user questions asynchronous so the assistant can keep working, with the answer returning later as a new user message."
   }
 }
